@@ -1,0 +1,117 @@
+﻿# AWS Cloud Learning Roadmap
+
+Práctica de AWS orientada a un perfil Java/Spring Boot, con LocalStack y Docker en Ubuntu sobre WSL para evitar costes. La cuenta real se usa solo cuando el laboratorio lo indica y con alerta de presupuesto activa.
+
+## Entorno local
+
+- Docker Engine corre en WSL Ubuntu.
+- LocalStack usa el contenedor `localstack` y expone la API en `http://localhost:4566`.
+- Perfil AWS CLI: `local`; credenciales locales de prueba, nunca credenciales reales.
+- Alias habitual en Ubuntu: `awsl`.
+
+### Iniciar LocalStack
+
+```bash
+docker start localstack
+docker ps
+```
+
+Si el alias no está disponible en una nueva terminal, usa la CLI explícitamente:
+
+```bash
+aws --profile local --endpoint-url http://localhost:4566 --region us-east-1 sts get-caller-identity
+```
+
+Para volver a definir el alias en la terminal actual:
+
+```bash
+alias awsl='aws --profile local --endpoint-url http://localhost:4566 --region us-east-1'
+```
+
+Comprobar que LocalStack responde:
+
+```bash
+awsl sts get-caller-identity
+```
+
+## Comandos practicados
+
+### S3: buckets y objetos
+
+```bash
+awsl s3 mb s3://lab1-bucket
+awsl s3 cp hola.txt s3://lab1-bucket/hola.txt
+awsl s3 cp hola.txt s3://lab1-bucket/docs/2026/hola.txt
+awsl s3 ls s3://lab1-bucket --recursive
+```
+
+S3 almacena objetos identificados por claves. Las rutas con `/` parecen carpetas en la consola, pero son parte del nombre de la clave. Los nombres de bucket son globalmente únicos; cada bucket, sin embargo, pertenece a una región.
+
+### SQS: ciclo de vida de mensajes
+
+```bash
+awsl sqs create-queue --queue-name lab1-cola
+Q='http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/lab1-cola'
+awsl sqs send-message --queue-url "$Q" --message-body 'pedido-001'
+awsl sqs receive-message --queue-url "$Q"
+```
+
+Al recibir, el mensaje queda temporalmente invisible (30 segundos por defecto). Para borrarlo hay que usar el `ReceiptHandle` de esa entrega, no el `MessageId`:
+
+```bash
+RH=$(awsl sqs receive-message --queue-url "$Q" --query 'Messages[0].ReceiptHandle' --output text)
+awsl sqs delete-message --queue-url "$Q" --receipt-handle "$RH"
+awsl sqs get-queue-attributes --queue-url "$Q" --attribute-names QueueArn ApproximateNumberOfMessages
+```
+
+### IAM: laboratorio actual
+
+Objetivo de la sesión: crear el usuario `dev-leo`, un grupo `lectores`, añadir el usuario al grupo y luego asignar una policy de lectura limitada a `lab1-bucket`.
+
+```bash
+awsl iam list-users
+awsl iam create-user --user-name dev-leo
+awsl iam create-group --group-name lectores
+awsl iam add-user-to-group --user-name dev-leo --group-name lectores
+```
+
+El alias `awsl` solo vive en la terminal donde se definió. Si no existe, anteponer `aws --profile local --endpoint-url http://localhost:4566 --region us-east-1` al subcomando `iam`.
+
+## Conceptos clave
+
+- **ARN (Amazon Resource Name):** identificador con forma `arn:partition:service:region:account:resource`. Ejemplo SQS local: `arn:aws:sqs:us-east-1:000000000000:lab1-cola`. `000000000000` es la cuenta simulada de LocalStack.
+- **IAM policy:** documento JSON que concede o deniega acciones sobre recursos. El ARN del bucket (`arn:aws:s3:::lab1-bucket`) y el de sus objetos (`arn:aws:s3:::lab1-bucket/*`) son recursos distintos.
+- **SQS vs Kafka:** SQS es una cola gestionada donde el mensaje se elimina tras procesarlo; Kafka conserva un log según retención y permite replay por grupo consumidor.
+- **Regiones:** SQS es regional. No replica automáticamente mensajes a otra región; patrones posibles para estudiar después son SNS fan-out y EventBridge.
+- **Seguridad:** en AWS, usar roles y credenciales temporales para cargas de trabajo; evitar claves estáticas. Un Deny explícito prevalece sobre un Allow.
+
+## Roadmap
+
+1. **Fundamentos AWS:** CLI, S3, SQS, IAM, VPC y EC2.
+2. **Kubernetes local:** Pods, Deployments, Services, ConfigMaps/Secrets, Ingress y Helm con kind o minikube.
+3. **Aplicación Spring Boot:** despliegue en ECS y después EKS, con Terraform.
+4. **Serverless:** Lambda, EventBridge y DynamoDB con un bot pequeño.
+5. **Solutions Architect Associate:** repaso de arquitectura y práctica de examen.
+
+### Laboratorio 2: IAM (plan, aproximadamente 4 horas)
+
+1. Usuarios, grupos y policy de solo lectura para el bucket en LocalStack.
+2. Roles, trust policy y credenciales temporales con STS.
+3. Revisión de MFA de root y prueba controlada de permisos en AWS real; eliminar usuario y claves de prueba al terminar.
+4. Evaluación de permisos: denegación implícita, Deny explícito y mini examen.
+
+## Higiene de costes
+
+La práctica diaria se hace en LocalStack. Antes de usar AWS real, confirmar que la alerta de presupuesto está activa, revisar región y recursos, y borrar los recursos creados al finalizar. Los recursos y cargos reales pueden tardar en reflejarse en Billing.
+
+#### IAM: crear y asociar policy de solo lectura
+
+En Ubuntu, con `policy-lectura.json` ya creado y `lectura-lab1-bucket` ya registrada en IAM:
+
+```bash
+awsl iam add-user-to-group --user-name dev-leo --group-name lectores
+awsl iam create-policy --policy-name lectura-lab1-bucket --policy-document file://policy-lectura.json
+awsl iam attach-group-policy --group-name lectores --policy-arn arn:aws:iam::000000000000:policy/lectura-lab1-bucket
+```
+
+La policy requiere `s3:ListBucket` sobre `arn:aws:s3:::lab1-bucket` y `s3:GetObject` sobre `arn:aws:s3:::lab1-bucket/*`. El bucket y sus objetos son recursos distintos en IAM.
