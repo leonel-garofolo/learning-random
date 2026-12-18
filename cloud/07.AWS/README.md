@@ -119,11 +119,21 @@ Rutas usadas en el laboratorio de IAM con la consola en español. Los nombres pu
 
 ## Roadmap
 
-1. **Fundamentos AWS:** CLI, S3, SQS, IAM, VPC y EC2.
+Esta ruta separa **fundamentos**, **experiencia práctica** y **preparación específica para una certificación**. Los fundamentos son necesarios, pero por sí solos no equivalen a estar preparado para el examen.
+
+1. **Fundamentos AWS:** CLI, S3, SQS, IAM, VPC y EC2. Aprender servicios base, permisos, redes y operación segura.
 2. **Kubernetes local:** Pods, Deployments, Services, ConfigMaps/Secrets, Ingress y Helm con kind o minikube.
-3. **Aplicación Spring Boot:** despliegue en ECS y después EKS, con Terraform.
+3. **Proyecto Java desplegado:** aplicación Spring Boot en ECS/Fargate y RDS, con S3/SQS, IAM, VPC, Terraform y CI/CD. Este será el principal resultado práctico para mostrar en el portfolio y conversar en entrevistas.
 4. **Serverless:** Lambda, EventBridge y DynamoDB con un bot pequeño.
-5. **Solutions Architect Associate:** repaso de arquitectura y práctica de examen.
+5. **Preparación y examen AWS Certified Developer – Associate (DVA-C03):** estudiar el blueprint vigente, practicar preguntas y cerrar brechas en desarrollo, seguridad, pruebas/despliegue, troubleshooting y optimización. **Objetivo: obtener al menos una certificación AWS durante 2027**, sujeto al avance y a la preparación para aprobar.
+6. **Ampliación opcional:** Solutions Architect Associate para profundizar en diseño de arquitecturas si sigue alineado con los puestos buscados.
+
+### Cómo reflejarlo en el CV mientras estudias
+
+- Antes de aprobar, indícalo como **“AWS Certified Developer – Associate (DVA-C03) — en preparación; objetivo 2027”** solo cuando ya estés siguiendo esa preparación específica. No lo pongas en la sección de certificaciones obtenidas.
+- Añade una sección **Formación y desarrollo profesional** para registrar la ruta de AWS y los temas practicados (IAM, S3, SQS, VPC, EC2), con fechas reales.
+- Cuando el proyecto Spring Boot esté desplegado, descríbelo en **Proyectos** con tecnologías y decisiones verificables. Para tu perfil, ese trabajo junto con la experiencia profesional da evidencia concreta; no hace falta inventar cursos ni certificaciones.
+- Al aprobar, muévelo a **Certificaciones** con el nombre oficial y la fecha.
 
 ### Laboratorio 2: IAM (plan, aproximadamente 4 horas)
 
@@ -183,5 +193,6 @@ Las credenciales devueltas por STS incluyen `AccessKeyId`, `SecretAccessKey`, `S
 #### IAM: prueba de permisos en AWS real (sesión completada, 18 dic 2026)
 
 Con el usuario temporal `iam-lab-lector` y una policy limitada al bucket `iam-lab-leo-7f3a`, se verificó que `s3 ls` estaba permitido y que `s3 cp` falló con `AccessDenied` para `s3:PutObject`. La prueba terminó y se confirmó la limpieza: clave de acceso y usuario eliminados; bucket de laboratorio vaciado y eliminado. La alerta de presupuesto estaba configurada a 10 USD. Una alerta notifica, pero no limita ni bloquea el gasto.
+
 
 
