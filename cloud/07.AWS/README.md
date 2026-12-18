@@ -17,7 +17,11 @@ Práctica de AWS orientada a un perfil Java/Spring Boot, con LocalStack y Docker
 - [Conceptos clave](#conceptos-clave)
 - [Roadmap](#roadmap)
   - [Laboratorio 2: IAM](#laboratorio-2-iam-plan-aproximadamente-4-horas)
-- [Higiene de costes](#higiene-de-costes)`r`n## Entorno local
+- [Higiene de costes](#higiene-de-costes)
+
+- [Rutas de la consola AWS](#rutas-de-la-consola-aws)
+
+## Entorno local
 
 - Docker Engine corre en WSL Ubuntu.
 - LocalStack usa el contenedor `localstack` y expone la API en `http://localhost:4566`.
@@ -92,6 +96,19 @@ awsl iam add-user-to-group --user-name dev-leo --group-name lectores
 
 El alias `awsl` solo vive en la terminal donde se definió. Si no existe, anteponer `aws --profile local --endpoint-url http://localhost:4566 --region us-east-1` al subcomando `iam`.
 
+
+## Rutas de la consola AWS
+
+Rutas usadas en el laboratorio de IAM con la consola en español. Los nombres pueden variar ligeramente con el idioma o las actualizaciones de la interfaz.
+
+- **Comprobar MFA de root:** menú de cuenta (arriba a la derecha) → **Credenciales de seguridad** → **Autenticación multifactor (MFA)**.
+- **Revisar el presupuesto y sus alertas:** **Facturación y administración de costos** → **Presupuestos** → abrir el presupuesto → revisar **Alertas**. La alerta avisa; no impone un límite de gasto.
+- **Crear un bucket para la prueba:** **S3** → **Buckets** → **Crear bucket**. Para este laboratorio se eligió Europa (Estocolmo) y se mantuvo el bloqueo de acceso público.
+- **Crear una policy administrada:** **IAM** → **Políticas** → **Crear política** → pestaña/editor **JSON** → pegar el documento → **Siguiente** → asignar nombre → crear.
+- **Crear usuario de prueba:** **IAM** → **Usuarios** → **Crear usuario**. Se dejó desactivado el acceso a la consola.
+- **Adjuntar policy al usuario:** abrir el usuario → **Permisos** → **Agregar permisos** → **Adjuntar políticas directamente** → buscar y seleccionar la policy. No elegir "Agregar persona al grupo" para el usuario aislado de esta prueba.
+- **Crear clave de acceso:** abrir el usuario → **Credenciales de seguridad** → **Claves de acceso** → **Crear clave de acceso** → caso de uso **CLI**. Guardar el secreto localmente; AWS lo muestra una sola vez.
+- **Limpieza:** en el usuario, borrar la clave de acceso y luego el usuario; en **S3 → Buckets**, vaciar y eliminar el bucket de laboratorio.
 ## Conceptos clave
 
 - **ARN (Amazon Resource Name):** identificador con forma `arn:partition:service:region:account:resource`. Ejemplo SQS local: `arn:aws:sqs:us-east-1:000000000000:lab1-cola`. `000000000000` es la cuenta simulada de LocalStack.
@@ -166,4 +183,5 @@ Las credenciales devueltas por STS incluyen `AccessKeyId`, `SecretAccessKey`, `S
 #### IAM: prueba de permisos en AWS real (sesión completada, 18 dic 2026)
 
 Con el usuario temporal `iam-lab-lector` y una policy limitada al bucket `iam-lab-leo-7f3a`, se verificó que `s3 ls` estaba permitido y que `s3 cp` falló con `AccessDenied` para `s3:PutObject`. La prueba terminó y se confirmó la limpieza: clave de acceso y usuario eliminados; bucket de laboratorio vaciado y eliminado. La alerta de presupuesto estaba configurada a 10 USD. Una alerta notifica, pero no limita ni bloquea el gasto.
+
 
