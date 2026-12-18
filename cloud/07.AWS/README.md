@@ -147,3 +147,7 @@ aws --profile lector-temporal --endpoint-url http://localhost:4566 s3 ls s3://la
 ```
 
 Las credenciales devueltas por STS incluyen `AccessKeyId`, `SecretAccessKey`, `SessionToken` y `Expiration`. El token debe configurarse junto con las claves; son temporales y no deben compartirse. El perfil `lector-temporal` es solo para el laboratorio local.
+
+#### IAM: prueba de permisos en AWS real (sesión completada, 18 dic 2026)
+
+Con el usuario temporal `iam-lab-lector` y una policy limitada al bucket `iam-lab-leo-7f3a`, se verificó que `s3 ls` estaba permitido y que `s3 cp` falló con `AccessDenied` para `s3:PutObject`. La prueba terminó y se confirmó la limpieza: clave de acceso y usuario eliminados; bucket de laboratorio vaciado y eliminado. La alerta de presupuesto estaba configurada a 10 USD. Una alerta notifica, pero no limita ni bloquea el gasto.
