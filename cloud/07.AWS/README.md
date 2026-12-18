@@ -115,3 +115,35 @@ awsl iam attach-group-policy --group-name lectores --policy-arn arn:aws:iam::000
 ```
 
 La policy requiere `s3:ListBucket` sobre `arn:aws:s3:::lab1-bucket` y `s3:GetObject` sobre `arn:aws:s3:::lab1-bucket/*`. El bucket y sus objetos son recursos distintos en IAM.
+
+#### IAM: roles y credenciales temporales con STS (sesión completada, 18 dic 2026)
+
+Se creó el rol `lector-lab1` con una trust policy que permite a la cuenta simulada de LocalStack asumirlo. Se adjuntó al rol la policy administrada `lectura-lab1-bucket` y se usó `sts assume-role` para obtener credenciales temporales. La CLI con el perfil temporal confirmó la identidad `assumed-role/lector-lab1/practica-lector` y listó `prueba-iam.txt` en `lab1-bucket`.
+
+El flujo de usuario y grupo es un camino de permisos independiente. Ser miembro de `lectores` no hace que el usuario asuma automáticamente el rol: para `assume-role`, la trust policy del rol debe confiar en la identidad que lo solicita y esa identidad también necesita permiso `sts:AssumeRole` en AWS real.
+
+```mermaid
+flowchart LR
+    subgraph Usuario_y_grupo[Permisos directos del usuario]
+        U[Usuario dev-leo] -->|pertenece a| G[Grupo lectores]
+        G -->|tiene adjunta| P[Policy lectura-lab1-bucket]
+        P -->|Allow ListBucket y GetObject| B[(Bucket lab1-bucket y sus objetos)]
+    end
+
+    subgraph Rol_y_STS[Acceso temporal mediante rol]
+        Caller[Identidad que solicita acceso] -->|sts:AssumeRole, si está autorizado| STS[AWS STS]
+        T[Trust policy del rol: quién puede asumirlo] -. autoriza .-> STS
+        STS -->|credenciales temporales| Session[Sesión asumida: lector-lab1]
+        RP[Policy de permisos adjunta al rol] -->|Allow ListBucket y GetObject| Session
+        Session -->|acceso permitido| B
+    end
+```
+
+Para revisar la identidad asumida y probar lectura en LocalStack:
+
+```bash
+aws --profile lector-temporal --endpoint-url http://localhost:4566 sts get-caller-identity
+aws --profile lector-temporal --endpoint-url http://localhost:4566 s3 ls s3://lab1-bucket
+```
+
+Las credenciales devueltas por STS incluyen `AccessKeyId`, `SecretAccessKey`, `SessionToken` y `Expiration`. El token debe configurarse junto con las claves; son temporales y no deben compartirse. El perfil `lector-temporal` es solo para el laboratorio local.
