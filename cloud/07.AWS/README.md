@@ -2,7 +2,22 @@
 
 Práctica de AWS orientada a un perfil Java/Spring Boot, con LocalStack y Docker en Ubuntu sobre WSL para evitar costes. La cuenta real se usa solo cuando el laboratorio lo indica y con alerta de presupuesto activa.
 
-## Entorno local
+
+## Tabla de contenido
+
+- [Entorno local](#entorno-local)
+  - [Iniciar LocalStack](#iniciar-localstack)
+- [Comandos practicados](#comandos-practicados)
+  - [S3: buckets y objetos](#s3-buckets-y-objetos)
+  - [SQS: ciclo de vida de mensajes](#sqs-ciclo-de-vida-de-mensajes)
+  - [IAM: laboratorio actual](#iam-laboratorio-actual)
+  - [Crear y asociar policy de solo lectura](#iam-crear-y-asociar-policy-de-solo-lectura)
+  - [Roles y credenciales temporales con STS](#iam-roles-y-credenciales-temporales-con-sts-sesion-completada-18-dic-2026)
+  - [Prueba de permisos en AWS real](#iam-prueba-de-permisos-en-aws-real-sesion-completada-18-dic-2026)
+- [Conceptos clave](#conceptos-clave)
+- [Roadmap](#roadmap)
+  - [Laboratorio 2: IAM](#laboratorio-2-iam-plan-aproximadamente-4-horas)
+- [Higiene de costes](#higiene-de-costes)`r`n## Entorno local
 
 - Docker Engine corre en WSL Ubuntu.
 - LocalStack usa el contenedor `localstack` y expone la API en `http://localhost:4566`.
@@ -151,3 +166,4 @@ Las credenciales devueltas por STS incluyen `AccessKeyId`, `SecretAccessKey`, `S
 #### IAM: prueba de permisos en AWS real (sesión completada, 18 dic 2026)
 
 Con el usuario temporal `iam-lab-lector` y una policy limitada al bucket `iam-lab-leo-7f3a`, se verificó que `s3 ls` estaba permitido y que `s3 cp` falló con `AccessDenied` para `s3:PutObject`. La prueba terminó y se confirmó la limpieza: clave de acceso y usuario eliminados; bucket de laboratorio vaciado y eliminado. La alerta de presupuesto estaba configurada a 10 USD. Una alerta notifica, pero no limita ni bloquea el gasto.
+
